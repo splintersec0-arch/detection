@@ -1,0 +1,53 @@
+<group name="sysmon,webshell,lolbin,">
+  <rule id="100105" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\w3wp\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(cmd|powershell|pwsh|certutil|mshta|rundll32|regsvr32|bitsadmin|whoami|net|net1|nltest|systeminfo|tasklist|schtasks|wmic|cscript|wscript|curl|wget)\.exe$</field>
+    <description>Potential Web Shell: w3wp.exe spawning suspicious process ($(win.eventdata.image))</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="sysmon,webshell,lolbin,">
+  <rule id="100106" level="14">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\\\w3wp\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\\\(cmd|powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(^|[\s"'\\\/&|;])(cmd|powershell|pwsh|certutil|mshta|rundll32|regsvr32|bitsadmin|whoami|net|net1|nltest|systeminfo|tasklist|schtasks|wmic|cscript|wscript|curl|wget)(\.exe)?([\s"'&|;]|$)</field>
+    <description>Web Shell Command Execution: w3wp.exe spawned $(win.eventdata.image) with suspicious command line ($(win.eventdata.commandLine))</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="iis,sysmon,webshell,nemesiis,">
+  <rule id="100107" level="14">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\\\w3wp\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\\\vbc\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(WinSxS|Temporary ASP\.NET Files.*\.\.\.)</field>
+    <description>Potential NemesIIS (CVE-2026-142748) Exploitation: w3wp.exe invoked VB.NET compiler (vbc.exe) with anomalous traversal path</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1027.004</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="iis,sysmon,webshell,nemesiis,">
+ <rule id="100108" level="14">
+  <if_sid>61613</if_sid>
+  <field name="win.eventdata.image" type="pcre2">(?i)\\\\(w3wp|cmd|powershell|pwsh)\.exe$</field>
+  <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\\\inetpub\\\\wwwroot\\\\.*\.(asp|aspx|ashx|asmx|ascx|asax|axd|cs|vb|cshtml|vbhtml|svc|soap)$</field>
+  <description>Potential Web Shell Dropped: $(win.eventdata.image) created executable web file ($(win.eventdata.targetFilename))</description>
+  <mitre>
+    <id>T1505.003</id>
+    <id>T1105</id>
+  </mitre>
+ </rule>
+</group>
